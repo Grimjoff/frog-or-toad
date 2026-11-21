@@ -8,14 +8,14 @@ Frogs and toads look alike, and the data is noisy (wild iNaturalist photos), whi
 
 Evaluated on a held-out 20 % validation split (1,166 images: 858 frogs, 308 toads). The classes are imbalanced (~2.8 : 1), so **balanced accuracy** (mean per-class recall) is the headline metric.
 
-| Model | Type | Balanced accuracy |
-|---|---|---|
-| Custom CNN | trained from scratch | 0.704 |
-| ViT-B/16 | fine-tuned Transformer | 0.827 |
-| ConvNeXt-Tiny | fine-tuned CNN | 0.870 |
-| **Weighted ensemble** (0.06 / 0.70 / 0.24) | soft voting | **0.881** |
+| Model | Type | Balanced acc. | Frog recall | Toad recall |
+|---|---|---|---|---|
+| Custom CNN | trained from scratch | 0.704 | 0.708 | 0.701 |
+| ViT-B/16 | fine-tuned Transformer | 0.827 | 0.881 | 0.773 |
+| ConvNeXt-Tiny | fine-tuned CNN | 0.870 | 0.906 | 0.834 |
+| **Weighted ensemble** (0.06 / 0.70 / 0.24) | soft voting | **0.881** | 0.921 | 0.841 |
 
-The ensemble reaches 90.0 % overall accuracy (frog recall 92.1 %, toad recall 84.1 %).
+The ensemble reaches 90.0 % overall accuracy. All numbers are reproducible with `python -m frogtoad.ensemble`.
 
 ![Model comparison](docs/figures/model_comparison.png)
 

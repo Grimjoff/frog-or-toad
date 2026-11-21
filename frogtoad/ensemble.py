@@ -50,11 +50,13 @@ def main():
         model = load_model(name, args.checkpoint_dir, device)
         probs[name], labels = predict_probs(model, loaders["val"], device)
 
-    singles = {name: balanced_accuracy(probs[name].argmax(1), labels)[3] for name in ORDER}
+    metrics = {name: balanced_accuracy(probs[name].argmax(1), labels) for name in ORDER}
+    singles = {name: m[3] for name, m in metrics.items()}
     best = grid_search(probs, labels)
 
     for name in ORDER:
-        print(f"{MODELS[name]['title']:<15} balanced acc: {singles[name]:.4f}")
+        _, frog, toad, bal = metrics[name]
+        print(f"{MODELS[name]['title']:<15} balanced acc: {bal:.4f}  frog: {frog:.4f}  toad: {toad:.4f}")
     w = best["weights"]
     print(f"\nBest weights  scratch={w[0]:.2f}  convnext={w[1]:.2f}  vit={w[2]:.2f}")
     print(f"Ensemble      balanced acc: {best['balanced']:.4f}  overall acc: {best['overall']:.4f}  "
@@ -62,7 +64,7 @@ def main():
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "ensemble.json").write_text(json.dumps(dict(single_balanced_acc=singles, ensemble=best), indent=2))
+    (out / "ensemble.json").write_text(json.dumps(dict(single_models={n: dict(zip(("overall", "frog", "toad", "balanced"), m)) for n, m in metrics.items()}, ensemble=best), indent=2))
 
     labels_plot = [MODELS[n]["title"] for n in ORDER] + ["Weighted ensemble"]
     values = [singles[n] for n in ORDER] + [best["balanced"]]
