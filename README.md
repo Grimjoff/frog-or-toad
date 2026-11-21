@@ -43,7 +43,7 @@ Training curves: [custom CNN](docs/figures/training_curves_scratch_cnn.png) · [
 
 **Data.** [iNaturalist 2021](https://github.com/visipedia/inat_comp/tree/master/2021) (`train_mini`), all *Anura* species. Labels come from the taxonomic family: *Bufonidae* = toad, every other family = frog. After cleaning this gives 4,287 frog and 1,531 toad images, split 80/20 (seed 42) into train/val.
 
-**Cleaning.** Some observations show tadpoles rather than adults. [`scripts/filter_tadpoles.py`](scripts/filter_tadpoles.py) removes them with zero-shot [CLIP](https://arxiv.org/abs/2103.00020) (`clip-vit-base-patch32`) and writes an audit log of everything it moved (132 images). Those were then manually controlled.
+**Cleaning.** Some observations show tadpoles rather than adults. [`scripts/filter_tadpoles.py`](scripts/filter_tadpoles.py) removes them with zero-shot [CLIP](https://arxiv.org/abs/2103.00020) (`clip-vit-base-patch32`) and writes an audit log of everything it moved (132 images). The result was then checked manually.
 
 **Models** ([`frogtoad/models.py`](frogtoad/models.py))
 
@@ -57,13 +57,19 @@ Training curves: [custom CNN](docs/figures/training_curves_scratch_cnn.png) · [
 
 **Ensemble.** The softmax outputs of the three models are mixed with weights found by exhaustive grid search (step 0.01) on validation balanced accuracy.
 
-**How good is this?**
-Sometimes, images are really easy to distinguish. Other times.
-![Toad](docs/examples/train_toad_02942.jpg)
+### How hard is the data?
 
-Maybe not so much. Somewhere on that image is a toad, allegedly. Considering that the images are not photoshoots of animals for modeling jobs but instead in the wild from a random perspective, 90% seems pretty acceptable.
+Often the animal is front and centre and the task is easy:
 
-![Frog](docs/examples/val_frog_02983.jpg)
+![Easy example: a frog in clear view](docs/examples/train_frog_02973.jpg)
+
+Other times, not so much. These are photos from the wild, taken from random perspectives rather than staged animal portraits. In the left image there is a toad somewhere, allegedly; in the right one a frog is hiding in the leaves.
+
+| Toad (can you find it?) | Frog, well camouflaged |
+|---|---|
+| <img src="docs/examples/train_toad_02942.jpg" width="400"> | <img src="docs/examples/val_frog_02983.jpg" width="260"> |
+
+Given that, about 90 % accuracy seems pretty acceptable.
 
 ## Getting started
 
