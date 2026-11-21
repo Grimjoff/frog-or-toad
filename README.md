@@ -1,6 +1,8 @@
-# Frog or Toad? 🐸
+# Frog or Toad?
 
 Fine-grained image classification of **frogs vs. toads** with PyTorch: a CNN trained from scratch, two fine-tuned ImageNet models (ConvNeXt-Tiny and ViT-B/16), and a weighted soft-voting ensemble.
+
+![Frog](docs/examples/train_frog_02973.jpg)
 
 Frogs and toads look alike, and the data is noisy (wild iNaturalist photos), which makes this a good testbed for comparing architectures and transfer learning on a small dataset. Originally built for a university *Advanced Machine Learning* course.
 
@@ -41,7 +43,7 @@ Training curves: [custom CNN](docs/figures/training_curves_scratch_cnn.png) · [
 
 **Data.** [iNaturalist 2021](https://github.com/visipedia/inat_comp/tree/master/2021) (`train_mini`), all *Anura* species. Labels come from the taxonomic family: *Bufonidae* = toad, every other family = frog. After cleaning this gives 4,287 frog and 1,531 toad images, split 80/20 (seed 42) into train/val.
 
-**Cleaning.** Some observations show tadpoles rather than adults. [`scripts/filter_tadpoles.py`](scripts/filter_tadpoles.py) removes them with zero-shot [CLIP](https://arxiv.org/abs/2103.00020) (`clip-vit-base-patch32`) and writes an audit log of everything it moved (132 images).
+**Cleaning.** Some observations show tadpoles rather than adults. [`scripts/filter_tadpoles.py`](scripts/filter_tadpoles.py) removes them with zero-shot [CLIP](https://arxiv.org/abs/2103.00020) (`clip-vit-base-patch32`) and writes an audit log of everything it moved (132 images). Those were then manually controlled.
 
 **Models** ([`frogtoad/models.py`](frogtoad/models.py))
 
@@ -55,21 +57,13 @@ Training curves: [custom CNN](docs/figures/training_curves_scratch_cnn.png) · [
 
 **Ensemble.** The softmax outputs of the three models are mixed with weights found by exhaustive grid search (step 0.01) on validation balanced accuracy.
 
-## Project structure
+**How good is this?**
+Sometimes, images are really easy to distinguish. Other times.
+![Toad](docs/examples/train_toad_02942.jpg)
 
-```
-frogtoad/
-  data.py        transforms, class-balanced dataloaders
-  models.py      scratch CNN, ConvNeXt-Tiny, ViT-B/16 + model registry
-  engine.py      shared train/eval loop, balanced accuracy
-  train.py       CLI: train one model
-  ensemble.py    CLI: weight grid search + comparison plot
-  predict.py     CLI: classify one image
-scripts/
-  prepare_dataset.py   build frog/toad folders from iNaturalist, train/val split
-  filter_tadpoles.py   CLIP-based tadpole removal
-docs/figures/          training curves and results plots
-```
+Maybe not so much. Somewhere on that image is a toad, allegedly. Considering that the images are not photoshoots of animals for modeling jobs but instead in the wild from a random perspective, 90% seems pretty acceptable.
+
+![Frog](docs/examples/val_frog_02983.jpg)
 
 ## Getting started
 
@@ -106,10 +100,6 @@ python -m frogtoad.predict some_photo.jpg
 ```
 
 Model weights are not stored in the repo (ConvNeXt ≈ 107 MB, ViT ≈ 328 MB), so train them as above. Training was done on a single RTX 3070 (8 GB).
-
-## Notes on AI assistance
-
-Generative AI was used as a pair-programming aid, as the course encouraged: designing the CLIP filtering step, debugging under-fitting of the scratch CNN (learning-rate schedule, pooling choice, `drop_last`), adding balanced-accuracy tracking, and later restructuring the original notebook into this package.
 
 ## Credits and licences
 
