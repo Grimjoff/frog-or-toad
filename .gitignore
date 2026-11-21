@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Data and model weights (too large for git - see README)
+data/
+checkpoints/
+results/
+archive/
+*.pth
+*.pt
+*.tar
+*.zip
+*.gz
+*.tgz
