@@ -13,11 +13,15 @@ Evaluated on a held-out 20 % validation split (1,166 images: 858 frogs, 308 toad
 | Custom CNN | trained from scratch | 0.704 | 0.708 | 0.701 |
 | ViT-B/16 | fine-tuned Transformer | 0.827 | 0.881 | 0.773 |
 | ConvNeXt-Tiny | fine-tuned CNN | 0.870 | 0.906 | 0.834 |
-| **Weighted ensemble** (0.06 / 0.70 / 0.24) | soft voting | **0.881** | 0.921 | 0.841 |
+| **Weighted ensemble** | soft voting | **0.881** | 0.921 | 0.841 |
 
-The ensemble reaches 90.0 % overall accuracy. All numbers are reproducible with `python -m frogtoad.ensemble`.
+The ensemble reaches 90.0 % overall accuracy. The ensemble weights found by the grid search are **0.70 ConvNeXt-Tiny, 0.24 ViT-B/16 and 0.06 custom CNN**, so the best single model also gets the largest vote. All numbers are reproducible with `python -m frogtoad.ensemble`.
 
 ![Model comparison](docs/figures/model_comparison.png)
+
+Confusion matrices (rows = true class, counts and per-class share):
+
+![Confusion matrices](docs/figures/confusion_matrices.png)
 
 Training curves: [custom CNN](docs/figures/training_curves_scratch_cnn.png) · [ConvNeXt](docs/figures/training_curves_convnext.png) · [ViT](docs/figures/training_curves_vit.png)
 
@@ -25,7 +29,7 @@ Training curves: [custom CNN](docs/figures/training_curves_scratch_cnn.png) · [
 
 - **Transfer learning wins by a wide margin.** With ~4.6k training images, ImageNet features give +12 to +17 points of balanced accuracy over the from-scratch CNN.
 - **The CNN beat the Transformer here.** ViT-B/16 overfits quickly: validation loss rises from the first epochs while training accuracy approaches 100 %, so its best checkpoint comes early. ConvNeXt's convolutional inductive bias suits a small dataset and texture cues (smooth vs. warty skin).
-- **Toads are the hard class.** Models recall frogs better than toads even with class-balanced sampling, so checkpoints and ensemble weights are selected on balanced accuracy rather than raw accuracy.
+- **Toads are the hard class.** Toad recall is 7-9 points below frog recall for the fine-tuned models, even with class-balanced sampling, so checkpoints and ensemble weights are selected on balanced accuracy rather than raw accuracy.
 
 ### Caveats
 

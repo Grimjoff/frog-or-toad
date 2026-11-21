@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
+from . import CLASSES  # noqa: E402
 from .data import get_dataloaders  # noqa: E402
 from .engine import balanced_accuracy, predict_probs  # noqa: E402
 from .models import MODELS, load_model  # noqa: E402
@@ -75,6 +76,25 @@ def main():
     ax.bar_label(bars, fmt="%.4f", padding=3, fontweight="bold")
     fig.tight_layout()
     fig.savefig(out / "model_comparison.png", dpi=120)
+    plt.close(fig)
+
+    # Confusion matrices (rows = true class, columns = predicted class)
+    w = best["weights"]
+    mix = sum(wk * probs[n] for wk, n in zip(w, ORDER))
+    panels = [(MODELS[n]["title"], probs[n]) for n in ORDER] + [("Weighted ensemble", mix)]
+    fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+    for ax, (title, pr) in zip(axes, panels):
+        cm = np.zeros((2, 2), dtype=int)
+        np.add.at(cm, (labels, pr.argmax(1)), 1)
+        ax.imshow(cm / cm.sum(1, keepdims=True), cmap="Blues", vmin=0, vmax=1)
+        for i in range(2):
+            for j in range(2):
+                ax.text(j, i, f"{cm[i, j]}\n({cm[i, j] / cm[i].sum():.0%})", ha="center", va="center",
+                        color="white" if cm[i, j] / cm[i].sum() > 0.5 else "black")
+        ax.set(title=title, xticks=[0, 1], yticks=[0, 1], xticklabels=CLASSES, yticklabels=CLASSES,
+               xlabel="Predicted", ylabel="True")
+    fig.tight_layout()
+    fig.savefig(out / "confusion_matrices.png", dpi=120)
 
 
 if __name__ == "__main__":
