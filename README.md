@@ -61,7 +61,7 @@ Training curves: [custom CNN](docs/figures/training_curves_scratch_cnn.png) · [
 
 Often the animal is front and centre and the task is easy:
 
-![Easy example: a frog in clear view](docs/examples/train_frog_02973.jpg)
+![Easy example: a frog in clear view](docs/examples/train_frog_02983.jpg)
 
 Other times, not so much. These are photos from the wild, taken from random perspectives rather than staged animal portraits. In the left image there is a toad somewhere, allegedly; in the right one a frog is hiding in the leaves.
 
@@ -109,6 +109,6 @@ Model weights are not stored in the repo (ConvNeXt ≈ 107 MB, ViT ≈ 328 MB), 
 
 ## Credits and licences
 
-- Images: [iNaturalist](https://www.inaturalist.org/) observations via the iNat 2021 competition dataset. They carry individual Creative Commons licences and are **not** redistributed here.
+- Images: [iNaturalist](https://www.inaturalist.org/) observations via the iNat 2021 competition dataset. The dataset is **not** redistributed here. The four example photos in this README (`docs/examples/`) are individual iNaturalist observations, each under its own Creative Commons licence set by the original observer; they are shown for illustration only, and credit belongs to those observers.
 - Liu et al., *A ConvNet for the 2020s* (ConvNeXt, 2022) · Dosovitskiy et al., *An Image is Worth 16x16 Words* (ViT, 2020) · Radford et al., *Learning Transferable Visual Models From Natural Language Supervision* (CLIP, 2021).
 - Code released under the [MIT License](LICENSE).
